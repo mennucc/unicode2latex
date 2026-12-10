@@ -292,11 +292,24 @@ class Tokenizer(object):
                     self.pushChar(next_char)
                 else:
                     next_char = _read1()
-                    num = ord(next_char)
-                    if num >= 64:
-                        token = chr(num-64)
+                    if not next_char:
+                        # "^^" at the end of the input: two superscript characters
+                        self.pushChar(token)
+                        yield (code, token)
+                        continue
+                    hexdigits = '0123456789abcdef'
+                    fourth = _read1() if next_char in hexdigits else ''
+                    if fourth and fourth in hexdigits:
+                        # as in TeX: ^^ and two lowercase hexadecimal digits
+                        token = chr(int(next_char + fourth, 16))
                     else:
-                        token = chr(num+64)
+                        if fourth:
+                            self.pushChar(fourth)
+                        num = ord(next_char)
+                        if num >= 64:
+                            token = chr(num-64)
+                        else:
+                            token = chr(num+64)
                     code = whichCode(token)
 
             # Just go to the next character if you see one of these...

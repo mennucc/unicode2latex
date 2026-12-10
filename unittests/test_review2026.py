@@ -91,6 +91,28 @@ class TestCLIFiles(unittest.TestCase):
             self.assertEqual(f.read(), 'caf\u00e8 \U0001d6fc\n')
 
 
+class TestFakeTokenizer(unittest.TestCase):
+    """the tokenizer used by latex2unicode when plasTeX is not installed (U9)"""
+
+    def run_without_plastex(self, tex):
+        code = ('import sys, io; sys.modules["plasTeX"] = None; sys.modules["plasTeX.Tokenizer"] = None; '
+                'sys.path.insert(0, sys.argv[1]); import unicode2latex.u2l as U; '
+                'from unicode2latex.FakePlasTeX import TokenizerPassThru as T; '
+                'assert "FakeTokenizer" in T.Token.__module__; '
+                'out = io.StringIO(); U.tex2uni(io.StringIO(sys.argv[2]), out, {"\\\\alpha": "A"}); '
+                'print(ascii(out.getvalue()))')
+        p = subprocess.run([sys.executable, '-c', code, _repo_root, tex], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr[-500:])
+        return eval(p.stdout)
+
+    def test_superscripts(self):
+        """^^ at the end of the input used to raise TypeError; ^^ and two hex digits, as in TeX"""
+        for tex, expected in (('^^', '^^'), ('x^^', 'x^^'), ('^^41', 'A'), ('^^4x', 'tx'),
+                              ('^^M', '\r'), ('^^5calpha', 'A')):
+            with self.subTest(tex=tex):
+                self.assertEqual(self.run_without_plastex(tex), expected)
+
+
 class TestDecompositions(unittest.TestCase):
     """uni2tex on characters found in the 2026 review (U5, U6)"""
 
