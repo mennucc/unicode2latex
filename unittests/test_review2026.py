@@ -71,6 +71,14 @@ class TestCLIFiles(unittest.TestCase):
         self.assertIn('\\cap', buf.getvalue())
 
 
+    def test_unicode2latex_words_separated(self):
+        """the words on the command line are separated by a space (U7)"""
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ret = U.main(['unicode2latex', 'hello', 'world', '\u00e8'])
+        self.assertIn(ret, (0, None))
+        self.assertEqual(buf.getvalue(), 'hello world \\`{e}')
+
     def test_latex2unicode_stdin_encoding(self):
         """latex2unicode --stdin honours --input-encoding (U8)"""
         code = ('import sys; sys.path.insert(0, sys.argv[1]); import unicode2latex.u2l as U; '

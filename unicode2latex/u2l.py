@@ -1023,12 +1023,9 @@ def main(argv=sys.argv):
                 decompose_to_tex.line_count += 1
         return (0)
     #
-    for  t in args.text:
-        if not isinstance(t,str):
-            # actually, it seems that this will never trigger
-            t = str(t, "utf-8", 'replace')
-        decompose_to_tex.parse(t)
-        out.write(decompose_to_tex.result)
+    # the words are separated by a space, as for latex2unicode
+    decompose_to_tex.parse(' '.join(args.text))
+    out.write(decompose_to_tex.result)
     return (0)
 
 if __name__ == '__main__':
