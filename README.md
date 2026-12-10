@@ -2,7 +2,7 @@
 
 Convert Unicode text to LaTeX and vice versa.
 
-[![Python Version](https://img.shields.io/badge/python-3.8--3.14-blue.svg)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/python-3.9--3.14-blue.svg)](https://www.python.org/downloads/)
 [![Tests](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml/badge.svg)](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml)
 [![License](https://img.shields.io/badge/license-BSD-blue.svg)](LICENSE.txt)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)]()
@@ -598,7 +598,7 @@ tox -p auto
 
 ### Testing with Tox
 
-Test across Python 3.8-3.13:
+Test across Python 3.9-3.14:
 
 ```bash
 # Install tox
@@ -638,16 +638,16 @@ This software is Copyright © 2023-2025
 
 ## License
 
-See file `LICENSE.txt` in the code distribution.
+See file `LICENSE` in the code distribution (BSD 2-Clause).
 
 ## Continuous Integration
 
-The code is tested [using *GitHub Actions*](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml) on both Ubuntu and Windows, for Python 3.8 up to 3.14.
+The code is tested [using *GitHub Actions*](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml) on Ubuntu, macOS and Windows, for Python 3.9 up to 3.14.
 
 **Test Matrix:**
-- **Operating Systems**: Ubuntu 24.04, Windows (latest)
-- **Python Versions**: 3.8, 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
-- **Total**: 14 test jobs (7 Python versions × 2 OS)
+- **Operating Systems**: Ubuntu 24.04, macOS (latest), Windows (latest)
+- **Python Versions**: 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
+- **Total**: 18 test jobs (6 Python versions × 3 OS)
 
 On Linux, tests use system TeX Live installation. On Windows, tests use the bundled backup TeX files, verifying cross-platform compatibility.
 
