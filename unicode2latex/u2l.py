@@ -965,13 +965,14 @@ def main(argv=sys.argv):
         else:
             out = sys.stdout
         #
-        if args.stdin:
-            inp = sys.stdin
-        elif args.text:
+        if args.text:
             inp = io.StringIO(' '.join(args.text))
         else:
             try:
-                inp = _open_input_file(args.input, args.input_encoding)
+                if args.stdin:
+                    inp = _stdin_text_stream(args.input_encoding)
+                else:
+                    inp = _open_input_file(args.input, args.input_encoding)
             except ValueError as exc:
                 logger.error('%s', exc)
                 sys.stderr.write(str(exc) + '\n')

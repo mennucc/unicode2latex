@@ -71,6 +71,18 @@ class TestCLIFiles(unittest.TestCase):
         self.assertIn('\\cap', buf.getvalue())
 
 
+    def test_latex2unicode_stdin_encoding(self):
+        """latex2unicode --stdin honours --input-encoding (U8)"""
+        code = ('import sys; sys.path.insert(0, sys.argv[1]); import unicode2latex.u2l as U; '
+                'sys.exit(U.main(["latex2unicode", "--greek", "--stdin", "--input-encoding=latin-1", '
+                '"--output", "out.txt"]))')
+        p = subprocess.run([sys.executable, '-c', code, _repo_root], input=b'caf\xe8 \\alpha\n',
+                           capture_output=True)
+        self.assertEqual(p.returncode, 0, p.stderr[-500:])
+        with open('out.txt', encoding='utf-8-sig') as f:
+            self.assertEqual(f.read(), 'caf\u00e8 \U0001d6fc\n')
+
+
 class TestDecompositions(unittest.TestCase):
     """uni2tex on characters found in the 2026 review (U5, U6)"""
 
