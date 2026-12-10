@@ -103,7 +103,7 @@ class TestThreadSafety(unittest.TestCase):
             ('β', '\\beta'),
             ('γ', '\\gamma'),
             ('δ', '\\delta'),
-            ('ε', '\\epsilon'),
+            ('ε', '\\varepsilon'),
         ]
 
         for _ in range(10):

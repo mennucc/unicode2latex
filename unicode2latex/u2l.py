@@ -609,11 +609,10 @@ greek_unicode2latex= {
 ##table 7
 fonts = (
     ('SANS-SERIF BOLD ITALIC', '\\symbfsfit'),
-    ('SANS-SERIF BOLD',        '\\symbfit'),
+    ('SANS-SERIF BOLD',        '\\symbfsfup'),
     ('SANS-SERIF ITALIC',      '\\symsfit'),
     ('BOLD ITALIC',  '\\symbfit'),
-    ## currently broken
-    #('BOLD FRAKTUR', '\\symbffrac'),
+    ('BOLD FRAKTUR', '\\symbffrak'),
     ('BOLD SCRIPT',  '\\symbfscr'),
     ('DOUBLE-STRUCK ITALIC',  '\\symbbit'),
     #
@@ -623,7 +622,8 @@ fonts = (
     ('SANS-SERIF',     '\\symsf'),
     ('MONOSPACE',      '\\symtt'),
     ('SCRIPT',         '\\symscr'),
-    ('BOLD',           '\\symbf'),
+    # upright: \\symbf follows the option bold-style, e.g. bold Greek is italic by default
+    ('BOLD',           '\\symbfup'),
     ('ITALIC',         '\\symit'),
     )
     
@@ -786,7 +786,11 @@ class Decompose_to_tex(object):
             if 0x370 <= acc <= 0x3ff:
                 decompose_to_tex(chr(acc), output)
                 n = output.pop()
-                output.append( n[0] + 'var' + n[1:] )
+                if n.startswith('\\var'):
+                    # EPSILON SYMBOL, PHI SYMBOL: see the GREEK branch below
+                    output.append( '\\' + n[4:] )
+                else:
+                    output.append( n[0] + 'var' + n[1:] )
                 return
             elif 'LIGATURE' in name:
                 for l in decsplit[1:]:
@@ -834,6 +838,11 @@ class Decompose_to_tex(object):
         char = name.split()[-1].lower()
         if char == 'lamda':
             char = 'lambda'
+        elif char == 'sigma' and 'FINAL SIGMA' in name:
+            char = 'varsigma'
+        elif char in ('epsilon', 'phi') and 'SMALL' in name:
+            # TeX's \epsilon and \phi are the Unicode EPSILON SYMBOL and PHI SYMBOL
+            char = 'var' + char
         if 'SMALL' not in name:
             char = char[0].upper() + char[1:]
         output.append('\\' + char + ' ')

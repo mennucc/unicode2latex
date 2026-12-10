@@ -72,7 +72,7 @@ class TestCLIFiles(unittest.TestCase):
 
 
 class TestDecompositions(unittest.TestCase):
-    """uni2tex on characters found in the 2026 review (U5)"""
+    """uni2tex on characters found in the 2026 review (U5, U6)"""
 
     coldoc = dict(add_font_modifiers=False, convert_accents=False)  # as ColDoc calls it
 
@@ -90,6 +90,57 @@ class TestDecompositions(unittest.TestCase):
         self.assertEqual(U.uni2tex('\u212b'), '\\r{A}')
         self.assertEqual(U.uni2tex('\u212b', **self.coldoc), '\u00c5')
 
+    def test_greek_letters_as_in_tex(self):
+        """TeX's \\epsilon and \\phi are the EPSILON/PHI SYMBOL; final sigma is \\varsigma (U6)"""
+        for char, expected in (('\u03b5', '\\varepsilon '), ('\u03f5', '\\epsilon '),
+                               ('\u03c6', '\\varphi '), ('\u03d5', '\\phi '),
+                               ('\u03c2', '\\varsigma '), ('\u03c3', '\\sigma '),
+                               ('\u03d1', '\\vartheta '), ('\u0395', '\\Epsilon '),
+                               ('\u03a6', '\\Phi ')):
+            with self.subTest(char=ascii(char)):
+                self.assertEqual(U.uni2tex(char, **self.coldoc), expected)
+
+    def test_font_alphabets(self):
+        """the unicode-math alphabet of each MATHEMATICAL letter (U6)"""
+        for char, expected in (('\U0001d5d4', '\\symbfsfup{A}'),       # SANS-SERIF BOLD
+                               ('\U0001d63c', '\\symbfsfit{A}'),       # SANS-SERIF BOLD ITALIC
+                               ('\U0001d56c', '\\symbffrak{A}'),       # BOLD FRAKTUR
+                               ('\U0001d400', '\\symbfup{A}'),         # BOLD
+                               ('\U0001d6c2', '\\symbfup{\\alpha }'), # BOLD SMALL ALPHA
+                               ('\U0001d468', '\\symbfit{A}'),         # BOLD ITALIC
+                               ('\U0001d7ec', '\\symbfsfup{0}'),       # SANS-SERIF BOLD DIGIT ZERO
+                               ('\U0001d700', '\\symit{\\varepsilon }'),  # ITALIC SMALL EPSILON
+                               ('\U0001d716', '\\symit{\\epsilon }'),     # ITALIC EPSILON SYMBOL
+                               ):
+            with self.subTest(char=ascii(char)):
+                self.assertEqual(U.uni2tex(char), expected)
+
+    @unittest.skipUnless(shutil.which('xelatex') and shutil.which('pdftotext')
+                         and shutil.which('kpsewhich') and shutil.which('fc-list'),
+                         'needs xelatex, pdftotext, kpsewhich, fc-list')
+    def test_font_alphabets_xelatex(self):
+        """compiled with xelatex and unicode-math, each MATHEMATICAL letter gives back itself"""
+        import unicodedata
+        if not subprocess.run(['kpsewhich', 'unicode-math.sty'], capture_output=True, text=True).stdout.strip():
+            self.skipTest('unicode-math.sty not installed')
+        if not subprocess.run(['fc-list', ':family=STIX Two Math'], capture_output=True, text=True).stdout.strip():
+            self.skipTest('font STIX Two Math not installed')
+        chars = [chr(c) for c in range(0x1D400, 0x1D800)
+                 if unicodedata.decomposition(chr(c)).startswith('<font>')]
+        body = '\n\n'.join('%04X:$%s$' % (ord(c), U.uni2tex(c)) for c in chars)
+        tex = ('\\documentclass{article}\\usepackage{unicode-math}\\setmathfont{STIX Two Math}'
+               '\\pagestyle{empty}\\begin{document}\n' + body + '\n\\end{document}\n')
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, 't.tex'), 'w', encoding='utf-8') as f:
+                f.write(tex)
+            subprocess.run(['xelatex', '-interaction=nonstopmode', 't.tex'], cwd=d,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+            out =subprocess.run(['pdftotext', os.path.join(d, 't.pdf'), '-'],
+                                 capture_output=True, encoding='utf-8').stdout
+        got = dict(w.split(':', 1) for w in out.split() if ':' in w)
+        wrong = [(unicodedata.name(c), U.uni2tex(c), got.get('%04X' % ord(c)))
+                 for c in chars if got.get('%04X' % ord(c)) != c]
+        self.assertEqual(wrong, [])
 
 if __name__ == '__main__':
     unittest.main()
