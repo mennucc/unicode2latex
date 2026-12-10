@@ -750,6 +750,10 @@ class Decompose_to_tex(object):
             output.append( r'{\sfrac{%s}{%s}}' % (dec[0],dec[-1]))
             return
         decsplit = dec.split()
+        if len(decsplit) == 1:
+            # canonical singleton, e.g. OHM SIGN → GREEK CAPITAL LETTER OMEGA
+            decompose_to_tex(chr(int(decsplit[0], 16)), output)
+            return
         base, acc = decsplit[:2]
         if base == '<font>':
             if not self.add_font_modifiers :

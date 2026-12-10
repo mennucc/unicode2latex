@@ -71,5 +71,25 @@ class TestCLIFiles(unittest.TestCase):
         self.assertIn('\\cap', buf.getvalue())
 
 
+class TestDecompositions(unittest.TestCase):
+    """uni2tex on characters found in the 2026 review (U5)"""
+
+    coldoc = dict(add_font_modifiers=False, convert_accents=False)  # as ColDoc calls it
+
+    def test_canonical_singleton(self):
+        """a decomposition into one character used to raise ValueError (U5)"""
+        for char, expected in (('\u2126', '\\Omega '),   # OHM SIGN
+                               ('\u037e', ';'),           # GREEK QUESTION MARK
+                               ('\u0387', '\\cdotp '),   # GREEK ANO TELEIA = MIDDLE DOT
+                               ('\u2329', '\u3008'),     # LEFT-POINTING ANGLE BRACKET
+                               ):
+            with self.subTest(char=ascii(char)):
+                self.assertEqual(U.uni2tex(char, **self.coldoc), expected)
+                self.assertEqual(U.uni2tex(char), expected)
+        # ANGSTROM SIGN → A WITH RING ABOVE
+        self.assertEqual(U.uni2tex('\u212b'), '\\r{A}')
+        self.assertEqual(U.uni2tex('\u212b', **self.coldoc), '\u00c5')
+
+
 if __name__ == '__main__':
     unittest.main()
