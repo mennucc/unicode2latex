@@ -405,7 +405,8 @@ mathaccents_latex2unicode = {}
 ## https://ctan.math.washington.edu/tex-archive/fonts/kpfonts-otf/doc/unimath-kpfonts.pdf
 
 if unicode_math_table_file and os.path.isfile(unicode_math_table_file):
-  with  open(unicode_math_table_file) as F:
+  # the TeX files are UTF-8, whatever the locale (e.g. LANG=C under a web server)
+  with  open(unicode_math_table_file, encoding='utf-8') as F:
     for s in F:
         if s.startswith('\\UnicodeMathSymbol'):
             s = s.split('{')
@@ -451,7 +452,7 @@ if unicode_math_table_file and os.path.isfile(unicode_math_table_file):
 S = re.compile(r'\\def\s*{(\\[a-zA-Z]*)\s*}\s*{\s*(\\[a-zA-Z]*)\s*}')
 R = re.compile(r'\\def\s*(\\[a-zA-Z]*)\s*{\s*(\\[a-zA-Z]*)\s*}')
 if unicode_math_xetex_file is not None:
-  with open(unicode_math_xetex_file) as F:
+  with open(unicode_math_xetex_file, encoding='utf-8') as F:
     for n,l in enumerate(F):
         for a, b in S.findall(l) + R.findall(l):
             codes = math_latex2unicode.get(b)
@@ -956,7 +957,12 @@ def main(argv=sys.argv):
         elif args.text:
             inp = io.StringIO(' '.join(args.text))
         else:
-            inp = open(args.input)
+            try:
+                inp = _open_input_file(args.input, args.input_encoding)
+            except ValueError as exc:
+                logger.error('%s', exc)
+                sys.stderr.write(str(exc) + '\n')
+                return 2
         #
         D = {}
         if args.math:
@@ -967,7 +973,8 @@ def main(argv=sys.argv):
         return (0)
     #
     out=sys.stdout
-    if args.output:
+    # '-' is stdout, as for latex2unicode
+    if args.output not in (None, '-'):
         out = _open_output_file(args.output)
     #
     input_file_name = 'stdin' if args.stdin else args.input
