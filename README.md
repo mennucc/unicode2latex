@@ -3,7 +3,7 @@
 Convert Unicode text to LaTeX and vice versa.
 
 [![Python Version](https://img.shields.io/badge/python-3.8--3.14-blue.svg)](https://www.python.org/downloads/)
-[![Tests](https://img.shields.io/badge/tests-285%20passing-brightgreen.svg)](unittests/)
+[![Tests](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml/badge.svg)](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml)
 [![License](https://img.shields.io/badge/license-BSD-blue.svg)](LICENSE.txt)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey.svg)]()
 
