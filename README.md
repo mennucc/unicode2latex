@@ -642,12 +642,12 @@ See file `LICENSE` in the code distribution (BSD 2-Clause).
 
 ## Continuous Integration
 
-The code is tested [using *GitHub Actions*](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml) on Ubuntu, macOS and Windows, for Python 3.9 up to 3.14.
+The code is tested [using *GitHub Actions*](https://github.com/mennucc/unicode2latex/actions/workflows/test.yaml) on Ubuntu and Windows for Python 3.9 up to 3.14, and on macOS for Python 3.14.
 
 **Test Matrix:**
-- **Operating Systems**: Ubuntu 24.04, macOS (latest), Windows (latest)
+- **Operating Systems**: Ubuntu 24.04, Windows (latest); macOS (latest) with Python 3.14 only
 - **Python Versions**: 3.9, 3.10, 3.11, 3.12, 3.13, 3.14
-- **Total**: 18 test jobs (6 Python versions × 3 OS)
+- **Total**: 13 test jobs (6 Python versions × 2 OS, plus macOS)
 
 On Linux, tests use system TeX Live installation. On Windows, tests use the bundled backup TeX files, verifying cross-platform compatibility.
 
